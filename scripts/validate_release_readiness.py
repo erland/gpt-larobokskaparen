@@ -5,7 +5,7 @@ import sys,json,zipfile,yaml
 R=Path(__file__).resolve().parents[1]
 def main():
     cfg=yaml.safe_load((R/'gpt-project.yaml').read_text())
-    expected=['chat','plugin','claude-project','claude-skills','opencode']
+    expected=['chat','plugin','claude-project','claude-skills','claude-plugin','opencode','engine']
     issues=[]
     if cfg['workspace_state']['state']['conversation_fallback'] is not False: issues.append('conversation fallback')
     if cfg['runtime']['custom_gpt']['enabled'] is not False: issues.append('custom GPT still active')

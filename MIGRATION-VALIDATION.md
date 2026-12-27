@@ -1,21 +1,19 @@
-# Migreringsverifiering GPT Byggaren v1.6.22
+# Migreringsverifiering – 1.4.0 / GPT Byggaren 1.7.1
 
-## Levererat
-- Fullständigt projekt med orörd befintlig domänstruktur och bokprojektmall.
-- Kanonisk kärna och tre avgränsade Skills, ursprunglig instruktion bevarad i `gpt-configuration/instructions.md`.
-- Fem runtime-ZIP: Chat, Plugin, Claude Project, Claude Skills och OpenCode.
-- `scripts/build_distributions.py` från originalmotorn v1.6.22 (separat för denna migration).
+Källrevision: `73ca97c839d27da54354338375c933c6884697ea`; tidigare release v1.3.6. Ingen ny release publicerad.
 
-## Faktiskt utförda kontroller
-- Bygg av fem distributioner: PASS.
-- `scripts/validate_distributions.py`: PASS.
-- GPT-lint: efter städning av genererade filer ska kontrolleras; inga avsiktliga domänbeteenden har strukits.
-- Äldre `validate_project_contracts.py`: initialt FAIL på statusmodell; status reparerad, behöver köras om.
-- Äldre `validate_project_hygiene.py`: kan inte verifieras utanför ett Git-repository.
-- Bokprojekts validerare: help-anrop inte ett bevis på godkänt bokprojektstest.
+| Kontroll | Lokalt resultat |
+|---|---|
+| Originalmotorns självtest (63 filer, SHA-256, installation och sex runtimebyggen) | PASS |
+| Kanonisk lint i ren källkatalog | 0 fel, 0 varningar |
+| Projektkontrakt, model robustness, current delivery | PASS |
+| Sex runtime-ZIP samt projekt och separat Engine, SHA-256 | PASS |
+| Modulär arkivparitet, fyra Skills och Claude start-router | PASS |
+| Samtliga projektspecifika regressionstestskript | PASS |
+| Isolerad bokprojektinitiering, integritet och ZIP i båda Plugin-arkiven | PASS |
+| PlantUML JAR SHA-256, Java-rendering från extraherad Engine | PASS |
+| TypeScript-parser 5.9.3 för sex genererade OpenCode-verktyg | PASS |
 
-## Kvarvarande kontroller
-- Beteendeparitet för de tre Skills, verktygstillgång och stateful arbetsflöde på fem faktiska värdplattformar.
-- Exportkedja: verklig Pandoc/XeLaTeX EPUB/PDF på komplett bokprojekt.
-- GitHub Actions: äldre CI använder gamla kontrakt; behöver bytas till versionspinnad originalmotor före publicering till repo.
-- Projektversion 0.6.0 är en preliminär arbetsversionsetikett, inte en publicerad release.
+Inga domäninstruktioner, kunskapsfiler eller bokprojektmallar har ändrats. Resurslistor har gjorts explicita utan ändrat urval. Den historiska runtime-paritetsvalideraren behålls för spårbarhet men ersätts i CI av modulär arkivkontroll och current delivery-valideraren. Historiska rapporter behålls oförändrade.
+
+Kvarstår: GitHub Actions på migrationsgrenen, verklig användning i respektive värd, EPUB-läsarbeteende och heltäckande end-to-end-publicering. Lokala regressionsprov och tillgängliga Pandoc/XeLaTeX är inte bevis på fullständig funktionell värdparitet.
