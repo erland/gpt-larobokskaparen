@@ -18,7 +18,7 @@ instructions:
     knowledge_may_not_be_required_for_core_behavior: true
   mode: modular_skills
   core: canonical/core.md
-  legacy_source: canonical/legacy-instructions.md
+  legacy_source: gpt-configuration/instructions.md
 knowledge_architecture:
   canonical_root: knowledge-upload
   template_source_of_truth: templates/bokprojekt
@@ -160,7 +160,8 @@ tools:
   - id: diagram-render
     type: script
     requirement: optional
-    purpose: Rendera Graphviz/PlantUML/egen SVG till kontrollerad SVG när användaren vill ha diagram.
+    purpose: Rendera Graphviz/PlantUML/egen SVG till kontrollerad SVG när användaren
+      vill ha diagram.
     script: templates/bokprojekt/scripts/render_diagrams.py
     deterministic: true
     mutates_workspace: true
@@ -346,6 +347,12 @@ runtime:
       block_on_instruction_limit: true
       block_on_knowledge_limit: true
       block_on_misleading_core_functionality: true
+  claude_plugin:
+    enabled: true
+    role: peer_distribution
+    mode: claude_plugin
+    templates:
+      readme: templates/README.claude-plugin.md.tpl
 build_system:
   build_script: scripts/build_distributions.py
   validation_script: scripts/validate_distributions.py
@@ -356,6 +363,7 @@ build_system:
   - claude_skills
   - opencode
   - plugin
+  - claude_plugin
   runtime_targets:
     chat:
       runtime_id: chatgpt_chat
@@ -387,6 +395,12 @@ build_system:
       builder: plugin
       artifact_type: plugin_zip
       filename_pattern: <project-id>-plugin-<version>.zip
+    claude_plugin:
+      builder: claude_plugin
+      runtime_key: claude_plugin
+      runtime_id: claude_plugin
+      artifact_type: claude_plugin_zip
+      filename_pattern: <project-id>-claude-plugin-<version>.zip
   output_root: dist
   working_root: build
   deterministic_zip: true
@@ -398,8 +412,9 @@ build_system:
   - .git/**
   - '**/__pycache__/**'
   - '**/.pytest_cache/**'
-  engine_version: 1.6.26
-  engine_source: pinned-original
+  engine_version: 1.7.1
+  engine_source: vendored-original
+  runtime_target_contract: 2
 testing:
   distribution_validation: scripts/validate_distributions.py
   project_validation: templates/bokprojekt/scripts/validate_project.py
@@ -429,16 +444,17 @@ release:
     - plugin_zip_when_enabled
     - checksums
     - delivery_manifest
+    - claude_plugin_zip_when_enabled
     enabled: true
     default: true
   local:
     supported: true
     version_strategy_before_github_release: development_version
 migration:
-  target_builder_version: 1.6.26
+  target_builder_version: 1.7.1
   strategy: behavior_preserving
   original_instruction: gpt-configuration/instructions.md
-  distribution_count: 5
+  distribution_count: 6
   review: modular skills regrouped; original complete instruction preserved
 skills:
   contract_version: 1
@@ -453,6 +469,7 @@ skills:
     references:
     - knowledge-upload/01-purpose-and-workflow.md
     scripts: []
+    assets: []
   - id: bokskrivande
     name: Bokskrivande och faktakontroll
     description: Skriv och granska bokkapitel, källor och illustrationer.
@@ -460,6 +477,7 @@ skills:
     references:
     - knowledge-upload/01-purpose-and-workflow.md
     scripts: []
+    assets: []
   - id: diagram-illustrationer
     name: Diagram och tekniska illustrationer
     description: Välj verktyg, förvalta diagramkällor och rendera SVG för bokprojekt.
@@ -483,6 +501,7 @@ skills:
     - templates/bokprojekt/scripts/export-book.py
     - templates/bokprojekt/scripts/chapter_review.py
     - templates/bokprojekt/scripts/build_book.py
+  resource_policy: explicit
 build:
   deterministic: true
   create_manifest: true
@@ -495,6 +514,7 @@ build:
   build_opencode_zip: true
   build_plugin_zip: true
   direct_downloads_without_github: true
+  build_claude_plugin_zip: true
 development:
   plan: docs/development-plan.md
   status: project-status.yaml
@@ -502,11 +522,11 @@ development:
   status_schema: schemas/project-status.schema.json
   project_documentation:
   - PROJECT.md
-  - docs/product-vision.md
-  - docs/user-journeys.md
-  - docs/canonical-project-structure.md
+  - README.md
+  - MIGRATION.md
+  - MIGRATION-VALIDATION.md
 structure:
-  canonical_root: src
+  canonical_root: canonical
   instructions:
     path: canonical
     required: true
@@ -517,7 +537,7 @@ structure:
     path: canonical
     required: false
   knowledge:
-    path: knowledge
+    path: knowledge-upload
     required: false
   templates:
     path: templates
@@ -545,7 +565,6 @@ structure:
     path: dist
     generated: true
     create_when_needed: true
-
 engine:
   enabled: true
   resources:
@@ -560,3 +579,12 @@ engine:
   - templates/bokprojekt/scripts/project_integrity.py
   - .engine-deps/plantuml.jar
   python_dependencies: []
+  release_repository: erland/gpt-larobokskaparen
+runtime_parity:
+  registered_runtimes:
+  - chatgpt_chat
+  - openai_plugin
+  - claude_project
+  - claude_skills
+  - opencode
+  - claude_plugin

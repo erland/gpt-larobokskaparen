@@ -13,7 +13,7 @@ Repositoryt har ingen incheckad versionsfil. En publicerad GitHub Release-tagg `
 
 ## Installation och användning
 
-Aktiva distributioner är Chat ZIP, ChatGPT Plugin, Claude Project, Claude Skills och OpenCode. Custom GPT är inte längre ett aktivt distributionsmål.
+Aktiva distributioner är Chat ZIP, ChatGPT Plugin, Claude Project, Claude Skills, Claude Plugin och OpenCode. Custom GPT är inte längre ett aktivt distributionsmål.
 
 För Chat ZIP: bifoga distributionens ZIP-fil i en ny ChatGPT-konversation och läs `START-HERE.md`. För övriga plattformar används respektive distributions README och runtimekontrakt.
 
@@ -73,12 +73,13 @@ Pandoc används som standard när det finns. Exportscriptet läser kapitel **i e
 
 ## Distributioner
 
-Bygg och validering styrs av `gpt-project.yaml`. Projektet levererar sex ZIP-filer: projektpaketet samt dessa fem aktiva runtimepaket:
+Bygg och validering styrs av `gpt-project.yaml`. Projektet levererar åtta ZIP-filer: projektpaketet, separat Engine och dessa sex aktiva runtimepaket:
 
 - `larobokskaparen-chat-<version>.zip`
 - `larobokskaparen-plugin-<version>.zip`
 - `larobokskaparen-claude-project-<version>.zip`
 - `larobokskaparen-claude-skills-<version>.zip`
+- `larobokskaparen-claude-plugin-<version>.zip` (starta med `/larobokskaparen:start`)
 - `larobokskaparen-opencode-<version>.zip`
 
 ## Byggarverktyg respektive bokprojektverktyg
@@ -89,11 +90,13 @@ Den kanoniska bokprojektmallen finns däremot i `templates/bokprojekt/`. Dess eg
 
 ### Lokalt distributionsbygge
 
+Byggmotorn är versionslåst till GPT Byggaren 1.7.1. Hämta den SHA-256-låsta PlantUML-filen enligt GitHub Actions före bygge (se `docs/ENGINE.md`). Engine distribueras separat som `larobokskaparen-engine-<version>.zip`.
+
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 scripts/lint_gpt_project.py --project-root . --json
-PYTHONDONTWRITEBYTECODE=1 python3 scripts/build_distributions.py --version 0.6.3
+PYTHONDONTWRITEBYTECODE=1 python3 scripts/build_distributions.py --version 1.4.0
 PYTHONDONTWRITEBYTECODE=1 python3 scripts/validate_distributions.py
-PYTHONDONTWRITEBYTECODE=1 python3 scripts/validate_release_assets.py --version 0.6.3
+PYTHONDONTWRITEBYTECODE=1 python3 scripts/validate_release_assets.py --version 1.4.0
 ```
 
 ### GitHub Release
@@ -102,7 +105,7 @@ En publicerad tagg `v<SemVer>` utlöser distributionsbygge, verifiering av check
 
 ## Portabel användning
 
-Bifoga `larobokskaparen-chat-vX.Y.Z.zip` i en ny konversation och skriv exempelvis:
+Bifoga `larobokskaparen-chat-X.Y.Z.zip` i en ny konversation och skriv exempelvis:
 
 > Använd Lärobokskaparen i den bifogade ZIP-filen för den här konversationen. Läs `START-HERE.md` först.
 
@@ -113,4 +116,4 @@ Projektmallen innehåller från början Validate, Build Preview och Release samt
 
 ## Migreringsunderlag
 
-Se `MIGRATION.md` och `MIGRATION-VALIDATION.md` för moderniseringen enligt GPT Byggaren v1.6.22.
+Se `MIGRATION.md` och `MIGRATION-VALIDATION.md` för moderniseringen enligt GPT Byggaren v1.7.1.

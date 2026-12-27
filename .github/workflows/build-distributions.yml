@@ -96,14 +96,18 @@ jobs:
         env:
           NODE_PATH: /tmp/opencode-ts-parser/node_modules
         run: node scripts/check_opencode_typescript.cjs build/opencode/.opencode/tools
-      - name: Validate five-runtime modular Skills parity
+      - name: Validate six-runtime modular Skills parity
         run: python3 tests/test_modular_skills_parity.py "${{ steps.version.outputs.version }}"
       - name: Validate packaged book tools and OpenCode commands
         run: python3 tests/test_runtime_packaging.py "${{ steps.version.outputs.version }}"
       - name: Plugin book-project execution self-test
         run: python3 tests/test_plugin_runtime_selftest.py --archive "dist/larobokskaparen-plugin-${{ steps.version.outputs.version }}.zip"
+      - name: Claude Plugin book-project execution self-test
+        run: python3 tests/test_plugin_runtime_selftest.py --archive "dist/larobokskaparen-claude-plugin-${{ steps.version.outputs.version }}.zip"
       - name: Validate distributions
         run: python3 scripts/validate_distributions.py
+      - name: Validate current canonical delivery
+        run: python3 scripts/validate_generated_delivery.py --project-root . --dist-dir dist --project-zip "dist/larobokskaparen-project-${{ steps.version.outputs.version }}.zip" --version "${{ steps.version.outputs.version }}" --require-current-targets
       - name: Validate release asset set
         run: python3 scripts/validate_release_assets.py --version "${{ steps.version.outputs.version }}"
       - name: Validate final release readiness

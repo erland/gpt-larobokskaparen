@@ -18,7 +18,7 @@ for name in script_names:
     if not expected.is_file():
         errors.append(f"Missing book template tool: {expected}")
 
-for target in ("plugin", "claude-skills", "opencode"):
+for target in ("plugin", "claude-skills", "claude-plugin", "opencode"):
     f = dist / f"larobokskaparen-{target}-{version}.zip"
     with zipfile.ZipFile(f) as z:
         names = set(z.namelist())
@@ -55,7 +55,7 @@ for target in ("plugin", "claude-skills", "opencode"):
                 errors.append(f"{target}: {found} missing")
             elif z.read(found) != (ROOT / "templates" / "bokprojekt" / "scripts" / name).read_bytes():
                 errors.append(f"{target}: {name} does not match canonical book template")
-        if target in ("plugin", "claude-skills"):
+        if target in ("plugin", "claude-skills", "claude-plugin"):
             extra = [n for n in names if n.startswith(publication + "scripts/lib/")]
             if extra:
                 errors.append(f"{target}: unexpected GPT Builder helpers {extra}")
@@ -78,7 +78,7 @@ for target in ("plugin", "claude-skills", "opencode"):
                     if marker not in body:
                         errors.append(f"OpenCode adapter {name} missing {marker}")
 
-print(json.dumps({"result": "fail" if errors else "pass", "package_checks": 3,
+print(json.dumps({"result": "fail" if errors else "pass", "package_checks": 4,
                   "manual_host_execution_verified": False, "errors": errors},
                  ensure_ascii=False, indent=2))
 sys.exit(1 if errors else 0)

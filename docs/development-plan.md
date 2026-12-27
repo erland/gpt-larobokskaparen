@@ -55,3 +55,8 @@ Status: steg 1 är ett källkontraktsförslag på arbetsgren; full kanonisk dist
 - Två val efter färdigskrivet kapitel: manuell granskning eller automatisk gransknings-/korrigerings-/godkännandeprocess.
 - Versionsbundet granskningsprotokoll, spärr mot ogiltigt automatiskt godkännande, kompatibilitet med äldre bokprojekt och regressionstester.
 - Slutför CI och värdplattformstester innan release.
+
+
+## Migrering till GPT Byggaren 1.7.1 (2026-12-27)
+
+Tidigare etapper ovan är historik. Aktuell plan: 1) inventering, 2) projektmodell, 3) byggmotor och separat bokmotor, 4) sex distributionsmål, 5) dokumentation och hygien, 6) slutverifiering med CI och värdacceptans. Release 1.4.0 föreslås; merge/release sker först efter granskning. Se MIGRATION-VALIDATION.md och STATUS.md.

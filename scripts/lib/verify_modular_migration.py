@@ -23,6 +23,7 @@ def inspect(root: Path, cfg: dict, version: str | None = None) -> dict:
                "plugin": f"{project_id}-plugin-{version}.zip",
                "claude_project": f"{project_id}-claude-project-{version}.zip",
                "claude_skills": f"{project_id}-claude-skills-{version}.zip",
+               "claude_plugin": f"{project_id}-claude-plugin-{version}.zip",
                "opencode": f"{project_id}-opencode-{version}.zip"}
     expected = projected_instruction(root, cfg, definitions).strip()
     checks = {}

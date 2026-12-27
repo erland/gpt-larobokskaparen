@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Deterministic structural and behavioral-contract tests for five distributions.
+"""Deterministic structural and behavioral-contract tests for six distributions.
 
-This deliberately does not claim to execute model responses inside the five hosts.
+This deliberately does not claim to execute model responses inside the six hosts.
 """
 from __future__ import annotations
 import json
 import sys
+import zipfile
 from pathlib import Path
 
 import yaml
@@ -54,7 +55,7 @@ def main():
         errors.append("Not in modular_skills mode")
     if cfg.get("runtime", {}).get("custom_gpt", {}).get("enabled"):
         errors.append("Legacy Custom GPT must not be active")
-    for target in ("chat_zip", "plugin", "claude", "opencode"):
+    for target in ("chat_zip", "plugin", "claude", "claude_plugin", "opencode"):
         if not cfg.get("runtime", {}).get(target, {}).get("enabled"):
             errors.append(f"Missing active runtime: {target}")
     core, parts = modules(ROOT, cfg, definitions)
@@ -80,14 +81,24 @@ def main():
         errors += archive.get("errors", [])
         if archive.get("status") != "archive_content_verified_pending_host":
             errors.append(f"Archive-level parity not verified: {archive.get('status')}")
-        if set(archive.get("checked_targets", {})) != {"chat", "plugin", "claude_project", "claude_skills", "opencode"}:
-            errors.append("Not all five runtime archives checked")
+        if set(archive.get("checked_targets", {})) != {"chat", "plugin", "claude_project", "claude_skills", "claude_plugin", "opencode"}:
+            errors.append("Not all six runtime archives checked")
+        with zipfile.ZipFile(ROOT / "dist" / f"larobokskaparen-claude-plugin-{version}.zip") as z:
+            manifest = json.loads(z.read(".claude-plugin/plugin.json"))
+            router = z.read("skills/start/SKILL.md").decode("utf-8")
+            if manifest.get("name") != "larobokskaparen" or manifest.get("version") != version:
+                errors.append("Claude Plugin name/version mismatch")
+            if "disable-model-invocation: true" not in router or "$ARGUMENTS" not in router:
+                errors.append("Claude start Skill missing invocation contract")
+            for skill in EXPECTED:
+                if f"/larobokskaparen:{skill}" not in router:
+                    errors.append(f"Claude start Skill omits {skill}")
     report = {
         "result": "fail" if errors else "pass",
         "level": "static behavioral contracts and distribution archive contents",
         "host_runtime_execution_verified": False,
         "skills": ids,
-        "targets": ["chat", "plugin", "claude_project", "claude_skills", "opencode"],
+        "targets": ["chat", "plugin", "claude_project", "claude_skills", "claude_plugin", "opencode"],
         "checks": sum(len(v) for v in CASES.values()),
         "errors": errors,
     }
